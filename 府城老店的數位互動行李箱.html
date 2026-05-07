@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台南老店達人：任務型互動行李箱</title>
+    <style>
+        :root {
+            --bg-color: #fcfaf2; /* 米白 */
+            --primary-red: #a52a2a; /* 台南文化深紅 */
+            --primary-blue: #2c3e50; /* 深藍 */
+            --accent-orange: #f39c12; /* 橘色 (新增按鈕) */
+            --accent-green: #27ae60; /* 綠色 (產出按鈕) */
+            --accent-blue: #2980b9; /* 藍色 (CSV按鈕) */
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-blue);
+            margin: 0;
+            padding: 20px;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        header { text-align: center; padding: 20px; border-bottom: 3px solid var(--primary-red); margin-bottom: 30px; }
+        header h1 { margin: 0; color: var(--primary-red); font-size: 2.2rem; }
+
+        /* 任務提示區 */
+        .mission-box {
+            background: #fff;
+            border-left: 10px solid var(--primary-red);
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+        .mission-box h2 { margin-top: 0; font-size: 1.4rem; color: var(--primary-red); }
+        .mission-item { margin-bottom: 5px; font-weight: bold; }
+
+        /* 設定區與卡片設計 */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 20px; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid #ddd;
+        }
+        .card h3 { margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; color: var(--primary-blue); }
+        .sdg-tag { font-size: 0.9rem; color: #777; font-style: italic; display: block; margin-bottom: 10px; }
+
+        .input-group { display: flex; gap: 10px; margin-top: 15px; }
+        input[type="text"] { flex: 1; padding: 10px; border: 2px solid #ddd; border-radius: 6px; font-size: 1rem; }
+        button { cursor: pointer; transition: 0.3s; font-weight: bold; border: none; border-radius: 6px; }
+        .btn-add { background-color: var(--accent-orange); color: white; padding: 10px 20px; }
+        .btn-add:hover { background-color: #e67e22; }
+
+        /* 產出區 */
+        .action-area { text-align: center; margin: 40px 0; }
+        .btn-generate { background-color: var(--accent-green); color: white; padding: 15px 40px; font-size: 1.2rem; border-radius: 50px; }
+        .btn-generate:hover { transform: scale(1.05); background-color: #219150; }
+
+        /* 檢核區 */
+        .checklist-area { margin-top: 30px; display: none; }
+        .checklist-category { margin-bottom: 25px; }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            padding: 12px 20px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        .checklist-item input[type="checkbox"] { width: 25px; height: 25px; margin-right: 15px; cursor: pointer; }
+
+        .btn-csv { background-color: var(--accent-blue); color: white; padding: 12px 30px; margin-top: 20px; }
+
+        @media (max-width: 600px) { .grid-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>台南老店達人：任務型行李箱</h1>
+        <p>Pack & Explore Tainan - 文化、永續與做中學</p>
+    </header>
+
+    <!-- 任務提示區 -->
+    <div class="mission-box">
+        <h2>🎯 核心學習任務</h2>
+        <div class="mission-item">任務 1：找出一間老店的招牌商品</div>
+        <div class="mission-item">任務 2：觀察並記錄 3 個台南特有的文化特色</div>
+        <div class="mission-item">任務 3：與當地店家完成一段簡單的英文介紹或交流</div>
+        <div class="mission-item">任務 4：找出行程中與 SDG (永續發展目標) 相關的元素</div>
+    </div>
+
+    <!-- 設定區 -->
+    <div class="grid-container" id="setup-area">
+        <!-- JS 動態生成卡片 -->
+    </div>
+
+    <div class="action-area">
+        <button class="btn-generate" onclick="renderChecklist()">👉 產出任務型行李清單</button>
+    </div>
+
+    <!-- 檢核區 -->
+    <div id="checklist-container" class="checklist-area card">
+        <h2 style="color: var(--primary-red); text-align: center;">🧳 物品清單檢核</h2>
+        <div id="checklist-results"></div>
+        <div style="text-align: center;">
+            <button class="btn-csv" onclick="exportToCSV()">💾 轉出 CSV 學習紀錄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const config = [
+        { id: 'culture', title: '文化探索工具 🏮', sdg: '記錄台南老店文化與觀察細節', items: ['筆記本', '原子筆', '手機', '相機', '導覽學習單'] },
+        { id: 'experience', title: '企業體驗與任務用品 🏭', sdg: '模擬企業參訪與職場體驗', items: ['任務卡', '學習單', '名片', '小組紀錄表', '訪談問題卡'] },
+        { id: 'eco', title: '美食 × 永續 🍜', sdg: '對應 SDG 12：責任消費與生產', items: ['水壺', '環保餐具', '環保袋', '濕紙巾', '小零食'] },
+        { id: 'safety', title: '行程與安全 👜', sdg: '對應 SDG 11：永續城市與社區', items: ['交通卡', '現金', '身分證', '行程表', '緊急聯絡卡'] }
+    ];
+
+    // 初始化設定區
+    function initSetup() {
+        const setupArea = document.getElementById('setup-area');
+        config.forEach(cat => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <h3>${cat.title}</h3>
+                <span class="sdg-tag">📌 ${cat.sdg}</span>
+                <div id="list-${cat.id}">
+                    ${cat.items.map(item => `<div>• ${item}</div>`).join('')}
+                </div>
+                <div class="input-group">
+                    <input type="text" id="input-${cat.id}" placeholder="新增物品...">
+                    <button class="btn-add" onclick="addNewItem('${cat.id}')">新增</button>
+                </div>
+            `;
+            setupArea.appendChild(card);
+        });
+    }
+
+    function addNewItem(catId) {
+        const input = document.getElementById(`input-${catId}`);
+        const val = input.value.trim();
+        const cat = config.find(c => c.id === catId);
+
+        if (!val) { alert("請輸入物品名稱"); return; }
+        if (cat.items.includes(val)) { alert("此物品已存在"); return; }
+
+        cat.items.push(val);
+        document.getElementById(`list-${catId}`).innerHTML += `<div>• ${val}</div>`;
+        input.value = "";
+    }
+
+    function renderChecklist() {
+        const results = document.getElementById('checklist-results');
+        const container = document.getElementById('checklist-container');
+        results.innerHTML = "";
+        
+        config.forEach(cat => {
+            const div = document.createElement('div');
+            div.className = 'checklist-category';
+            div.innerHTML = `<h4 style="border-left: 4px solid var(--primary-red); padding-left: 10px;">${cat.title}</h4>`;
+            cat.items.forEach(item => {
+                div.innerHTML += `
+                    <div class="checklist-item">
+                        <input type="checkbox" id="check-${item}" class="item-check" data-cat="${cat.title}" data-name="${item}">
+                        <label for="check-${item}">${item}</label>
+                    </div>
+                `;
+            });
+            results.appendChild(div);
+        });
+        container.style.display = "block";
+        window.scrollTo(0, container.offsetTop);
+    }
+
+    function exportToCSV() {
+        let csvContent = "\uFEFF"; // BOM for UTF-8
+        csvContent += "類別,物品,是否完成\n";
+        
+        const checks = document.querySelectorAll('.item-check');
+        checks.forEach(cb => {
+            csvContent += `${cb.dataset.cat},${cb.dataset.name},${cb.checked ? "已完成" : "待處理"}\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", "台南老店任務行李清單.csv");
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    initSetup();
+</script>
+
+</body>
+</html>
