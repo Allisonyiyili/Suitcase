@@ -82,6 +82,140 @@
         .btn-csv { background-color: var(--accent-blue); color: white; padding: 12px 30px; margin-top: 20px; }
 
         @media (max-width: 600px) { .grid-container { grid-template-columns: 1fr; } }
+
+        /* ===== 口播導覽動畫：畫面跟著嘴走 ===== */
+        .explainer { margin-bottom: 30px; }
+        .stage {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            container-type: inline-size;
+            overflow: hidden;
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e3dccb;
+            background:
+                radial-gradient(circle, rgba(165,42,42,0.07) 1.2px, transparent 1.3px) 0 0 / 22px 22px,
+                linear-gradient(#fffdf6, #f6efdc);
+        }
+        @media (max-width: 600px) { .stage { aspect-ratio: 4 / 5; } }
+
+        /* 頂欄時間軸：章節點，與字幕共用同一時間源 */
+        .hud { position: absolute; top: 2.2cqw; left: 3cqw; right: 3cqw; display: flex; gap: 0.8cqw; z-index: 5; }
+        .hud-seg {
+            flex: 1; position: relative; padding: 0 0 1.4cqw; background: none; border-radius: 0;
+            font-size: max(10px, 1.45cqw); color: #9a8f7a; text-align: left; font-weight: bold;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .hud-seg::after, .hud-seg .fill {
+            content: ''; position: absolute; left: 0; bottom: 0; height: 0.55cqw; min-height: 3px; border-radius: 99px;
+        }
+        .hud-seg::after { right: 0; background: #e6dcc4; }
+        .hud-seg .fill { width: 0; background: var(--primary-red); z-index: 1; transition: width 0.15s linear; }
+        .hud-seg.active { color: var(--primary-red); }
+
+        /* 講解員：代碼繪製的幾何角色，嘴型只在說話時開合 */
+        .presenter { position: absolute; left: 2cqw; bottom: 9cqw; width: 24cqw; z-index: 3; transform-origin: 50% 100%; }
+        .presenter svg { width: 100%; height: auto; display: block; overflow: visible; }
+        .presenter .mouth-open { opacity: 0; }
+        .presenter.talk .mouth-open { animation: flap 0.24s steps(1) infinite; }
+        .presenter.talk .bob { animation: bob 0.48s ease-in-out infinite; }
+        .presenter .eyes { animation: blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+        .presenter .arm { transform-box: view-box; transform-origin: 128px 128px; transition: transform 0.25s cubic-bezier(.3,1.6,.5,1); }
+        .presenter.point .arm { transform: rotate(-115deg); }
+        .presenter.wave .arm { animation: wave 0.6s ease-in-out 3; }
+        @keyframes flap { 0% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes bob { 50% { transform: translateY(-1.5px); } }
+        @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+        @keyframes wave { 0%, 100% { transform: rotate(-140deg); } 50% { transform: rotate(-100deg); } }
+
+        /* 畫板：每章一頁，翻頁時講解員與頂欄不動 */
+        .board { position: absolute; left: 29cqw; right: 17cqw; top: 7cqw; bottom: 10cqw; z-index: 2; }
+        .page { position: absolute; inset: 0; animation: pageIn 0.45s ease-out both; }
+        .page.out { animation: pageOut 0.4s ease-in both; pointer-events: none; }
+        @keyframes pageIn { from { opacity: 0; transform: translateX(6cqw) rotate(1.5deg); } }
+        @keyframes pageOut { to { opacity: 0; transform: translateX(-8cqw) rotate(-2deg); } }
+
+        .title-card {
+            background: var(--primary-red); color: #fff; border-radius: 1.2cqw; padding: 1.2cqw 2cqw;
+            font-size: 3.1cqw; font-weight: 900; line-height: 1.25; display: inline-block;
+            box-shadow: 0.5cqw 0.5cqw 0 var(--primary-blue);
+        }
+        .title-card small { display: block; font-size: 1.6cqw; font-weight: bold; opacity: 0.85; }
+        .sticker {
+            position: absolute; padding: 0.8cqw 1.6cqw; border-radius: 99px; background: #fff;
+            border: 0.35cqw solid var(--primary-blue); font-size: 2.1cqw; font-weight: 900; white-space: nowrap;
+            box-shadow: 0.35cqw 0.35cqw 0 rgba(44,62,80,0.25);
+        }
+        .sticker.big { font-size: 3.2cqw; border-color: var(--primary-red); color: var(--primary-red); }
+        .sticker.sdg { background: #fff6e0; border-color: var(--accent-orange); color: #b9600b; }
+        .sticker.sub { left: 0; top: 7.4cqw; }
+        .pop { animation: pop 0.5s cubic-bezier(.3,1.7,.5,1) both; }
+        @keyframes pop { from { opacity: 0; transform: scale(0.2) rotate(var(--r, 0deg)); } to { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); } }
+
+        /* 日曆牌任務卡 */
+        .cal-row { position: absolute; left: 0; right: 0; top: 8cqw; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4cqw; }
+        .cal { background: #fff; border-radius: 1cqw; overflow: hidden; box-shadow: var(--shadow); border: 1px solid #e5dccb; text-align: center; }
+        .cal b { display: block; background: var(--primary-red); color: #fff; font-size: 1.4cqw; padding: 0.4cqw 0; letter-spacing: 0.2em; }
+        .cal strong { display: block; font-size: 5cqw; line-height: 1.1; color: var(--primary-blue); }
+        .cal span { display: block; font-size: 1.5cqw; padding: 0 0.8cqw 1cqw; line-height: 1.35; }
+        .drop { animation: drop 0.55s cubic-bezier(.3,1.5,.5,1) both; }
+        @keyframes drop { from { opacity: 0; transform: translateY(-8cqw) rotate(-6deg); } }
+
+        /* 物品貼紙 */
+        .chips { position: absolute; left: 0; right: 0; top: 13cqw; display: flex; flex-wrap: wrap; gap: 1cqw; }
+        .chip { background: #fff; border: 0.25cqw solid #d8cfbb; border-radius: 1cqw; padding: 0.6cqw 1.2cqw; font-size: 2cqw; font-weight: bold; }
+
+        /* 行李箱：跨章節累積 */
+        .suitcase { position: absolute; right: 2.5cqw; bottom: 9.5cqw; width: 13cqw; z-index: 3; }
+        .suitcase svg { width: 100%; display: block; }
+        .suitcase .count {
+            position: absolute; top: -1cqw; right: -1cqw; min-width: 3.4cqw; height: 3.4cqw; border-radius: 99px;
+            background: var(--accent-green); color: #fff; font-size: 1.8cqw; font-weight: 900;
+            display: grid; place-items: center; padding: 0 0.6cqw; box-sizing: border-box;
+        }
+        .suitcase.bump { animation: bump 0.35s ease-out; }
+        @keyframes bump { 40% { transform: scale(1.12) rotate(-3deg); } }
+        .flyer { position: absolute; z-index: 6; pointer-events: none; margin: 0; white-space: nowrap; }
+
+        /* 字幕：已念到的字高亮 */
+        .caption {
+            position: absolute; left: 0; right: 0; bottom: 0; min-height: 8cqw; z-index: 4; box-sizing: border-box;
+            padding: 1.3cqw 4cqw; background: rgba(44,62,80,0.92); color: rgba(255,255,255,0.45);
+            font-size: max(13px, 2.3cqw); line-height: 1.45; font-weight: bold; display: flex; align-items: center; justify-content: center; text-align: center;
+        }
+        .caption .said { color: #fff; }
+
+        .stage-start {
+            position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; border-radius: 0;
+            background: rgba(252,250,242,0.75); font-size: 2.6cqw; color: var(--primary-red);
+        }
+        .stage-start span { background: #fff; padding: 1.4cqw 3cqw; border-radius: 99px; border: 0.35cqw solid var(--primary-red); box-shadow: var(--shadow); }
+        .stage-start[hidden] { display: none; }
+
+        .explainer-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 12px; font-size: 0.95rem; }
+        .explainer-controls button { background: var(--primary-blue); color: #fff; padding: 8px 18px; }
+        .explainer-controls button.ghost { background: #fff; color: var(--primary-blue); border: 2px solid var(--primary-blue); }
+        .explainer-note { color: #8a7f6b; font-size: 0.85rem; }
+        .btn-generate.nudge { animation: nudge 0.7s ease-in-out 4; }
+        @keyframes nudge { 50% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(39,174,96,0.25); } }
+
+        @media (max-width: 600px) {
+            .presenter { width: 30cqw; bottom: 20cqw; left: 1cqw; }
+            .board { left: 4cqw; right: 4cqw; top: 9cqw; bottom: 62cqw; }
+            .suitcase { width: 20cqw; bottom: 22cqw; right: 4cqw; }
+            .caption { min-height: 18cqw; font-size: 4.2cqw; }
+            .hud-seg { font-size: 0; }
+            .title-card { font-size: 5.6cqw; } .title-card small { font-size: 3.2cqw; }
+            .sticker { font-size: 3.8cqw; } .sticker.big { font-size: 5cqw; } .sticker.sub { top: 11cqw; }
+            .cal-row { top: 15cqw; grid-template-columns: repeat(2, 1fr); }
+            .cal b { font-size: 2.6cqw; } .cal strong { font-size: 7cqw; } .cal span { font-size: 3cqw; }
+            .chips { top: 24cqw; } .chip { font-size: 3.6cqw; }
+            .suitcase .count { font-size: 3.4cqw; min-width: 6cqw; height: 6cqw; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pop, .drop, .page, .page.out, .suitcase.bump, .btn-generate.nudge { animation-duration: 0.01s; }
+            .presenter.talk .bob { animation: none; }
+        }
     </style>
 </head>
 <body>
@@ -91,6 +225,66 @@
         <h1>台南老店達人：任務型行李箱</h1>
         <p>Pack & Explore Tainan - 文化、永續與做中學</p>
     </header>
+
+    <!-- 口播導覽動畫 -->
+    <section class="explainer" aria-label="行李箱導覽動畫">
+        <div class="stage" id="stage">
+            <div class="hud" id="hud"></div>
+            <div class="board" id="board"></div>
+            <div class="presenter" id="presenter" aria-hidden="true">
+                <svg viewBox="0 0 200 260">
+                    <g class="bob">
+                        <!-- 身體與背帶 -->
+                        <path d="M60 250 L60 150 Q100 120 140 150 L140 250 Z" fill="#2c3e50"/>
+                        <path d="M78 140 L92 250 M122 140 L108 250" stroke="#f39c12" stroke-width="8"/>
+                        <rect x="86" y="178" width="28" height="18" rx="3" fill="#fff"/>
+                        <text x="100" y="191" font-size="10" text-anchor="middle" fill="#a52a2a" font-weight="bold">導覽</text>
+                        <!-- 左手（固定） -->
+                        <path d="M66 155 Q48 190 58 222" stroke="#2c3e50" stroke-width="16" stroke-linecap="round" fill="none"/>
+                        <circle cx="58" cy="224" r="9" fill="#f2c9a0"/>
+                        <!-- 頭 -->
+                        <circle cx="100" cy="88" r="44" fill="#f2c9a0"/>
+                        <path d="M56 84 Q58 40 100 40 Q142 40 144 84 Q128 62 100 64 Q74 62 56 84 Z" fill="#3b2a20"/>
+                        <!-- 斗笠 -->
+                        <path d="M30 60 L100 20 L170 60 Q100 72 30 60 Z" fill="#d9b36c" stroke="#a8823f" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M100 20 L66 63 M100 20 L100 66 M100 20 L134 63" stroke="#a8823f" stroke-width="2"/>
+                        <g class="eyes" fill="#2c3e50">
+                            <ellipse cx="84" cy="88" rx="5" ry="6.5"/>
+                            <ellipse cx="116" cy="88" rx="5" ry="6.5"/>
+                        </g>
+                        <circle cx="74" cy="104" r="6" fill="#f3a3a3" opacity="0.6"/>
+                        <circle cx="126" cy="104" r="6" fill="#f3a3a3" opacity="0.6"/>
+                        <path class="mouth-closed" d="M90 110 Q100 118 110 110" stroke="#7a2a2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                        <ellipse class="mouth-open" cx="100" cy="113" rx="9" ry="7.5" fill="#7a2a2a"/>
+                        <!-- 右手（指向畫板） -->
+                        <g class="arm">
+                            <path d="M128 128 Q150 160 142 196" stroke="#2c3e50" stroke-width="16" stroke-linecap="round" fill="none"/>
+                            <circle cx="142" cy="200" r="9" fill="#f2c9a0"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+            <div class="suitcase" id="suitcase" aria-hidden="true">
+                <svg viewBox="0 0 120 110">
+                    <path d="M44 22 V10 Q44 4 50 4 H70 Q76 4 76 10 V22" stroke="#2c3e50" stroke-width="6" fill="none"/>
+                    <rect x="6" y="22" width="108" height="80" rx="12" fill="#a52a2a"/>
+                    <rect x="6" y="22" width="108" height="80" rx="12" fill="none" stroke="#2c3e50" stroke-width="4"/>
+                    <path d="M34 22 V102 M86 22 V102" stroke="#f39c12" stroke-width="7"/>
+                    <circle cx="60" cy="62" r="13" fill="#fcfaf2"/>
+                    <text x="60" y="68" font-size="15" text-anchor="middle" fill="#a52a2a" font-weight="bold">南</text>
+                </svg>
+                <div class="count" id="suitcase-count">0</div>
+            </div>
+            <div class="caption" id="caption" aria-live="polite"></div>
+            <button class="stage-start" id="stage-start" onclick="Explainer.play()"><span>▶ 播放導覽動畫</span></button>
+        </div>
+        <div class="explainer-controls">
+            <button id="ex-toggle" onclick="Explainer.toggle()">▶ 播放</button>
+            <button class="ghost" onclick="Explainer.restart()">↺ 從頭</button>
+            <button class="ghost" id="ex-voice" onclick="Explainer.toggleVoice()">🔊 語音口播</button>
+            <span class="explainer-note" id="ex-note"></span>
+        </div>
+    </section>
 
     <!-- 任務提示區 -->
     <div class="mission-box">
@@ -205,7 +399,319 @@
         document.body.removeChild(link);
     }
 
+    /* ===== 口播導覽動畫 =====
+       口播稿從 config 生成（新增的物品也會被念到）。
+       每個畫面動作掛在口播稿的關鍵字上，念到該字才出現，不寫死時間。
+       有中文語音時以 speechSynthesis 的字界事件驅動；沒有就用字數估時，只跑字幕。 */
+    const Explainer = (() => {
+        const $ = id => document.getElementById(id);
+        const stage = $('stage'), board = $('board'), hud = $('hud'), caption = $('caption');
+        const presenter = $('presenter'), suitcase = $('suitcase'), countEl = $('suitcase-count');
+        const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+        const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+
+        let chapters = [], ci = 0, li = 0, playing = false, finished = false, gen = 0;
+        let voice = null, useVoice = !!synth, packed = 0, page = null;
+        const fired = new Set();
+
+        const el = (tag, cls, text) => {
+            const n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text != null) n.textContent = text;
+            return n;
+        };
+        const splitTitle = t => {
+            const m = t.match(/\p{Extended_Pictographic}/u);
+            return { name: t.replace(/\p{Extended_Pictographic}|️/gu, '').trim(), icon: m ? m[0] : '🎒' };
+        };
+        function sticker(text, cls, x, y, r) {
+            const s = el('div', 'sticker pop ' + (cls || ''), text);
+            Object.assign(s.style, { left: x, top: y });
+            s.style.setProperty('--r', (r || 0) + 'deg');
+            page.appendChild(s);
+            return s;
+        }
+        function point() {
+            presenter.classList.add('point');
+            clearTimeout(point.t);
+            point.t = setTimeout(() => presenter.classList.remove('point'), 700);
+        }
+        function pack(fromEl, label) {
+            packed++;
+            const s = stage.getBoundingClientRect(), a = fromEl.getBoundingClientRect(), b = suitcase.getBoundingClientRect();
+            const f = el('div', 'chip flyer', label);
+            stage.appendChild(f);
+            const x0 = a.left - s.left, y0 = a.top - s.top;
+            const x1 = b.left - s.left + b.width / 2 - a.width / 2, y1 = b.top - s.top + b.height / 3;
+            f.style.left = x0 + 'px'; f.style.top = y0 + 'px';
+            const done = () => {
+                f.remove();
+                countEl.textContent = packed;
+                suitcase.classList.remove('bump'); void suitcase.offsetWidth; suitcase.classList.add('bump');
+            };
+            if (!f.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+            f.animate([
+                { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                { transform: `translate(${(x1 - x0) / 2}px, ${y1 - y0 - (s.height * 0.25)}px) scale(0.8)`, opacity: 1, offset: 0.55 },
+                { transform: `translate(${x1 - x0}px, ${y1 - y0}px) scale(0.3)`, opacity: 0 }
+            ], { duration: 650, delay: 250, easing: 'ease-in', fill: 'both' }).onfinish = done;
+        }
+
+        // —— 口播稿 + 關鍵字動作表 ——
+        function buildScript() {
+            const list = [{
+                label: '開場',
+                enter() { page.appendChild(el('div', 'title-card pop', '府城老店 任務行李箱')).appendChild(el('small', '', 'Pack & Explore Tainan')); },
+                lines: [
+                    { text: '歡迎來到台南老店達人的任務型行李箱！', cues: [{ at: '台南', fx: () => sticker('🏮 府城', '', '4%', '42%', -8) }] },
+                    { text: '今天我們要一起打包，出發去府城找老店。', cues: [
+                        { at: '打包', fx: () => sticker('🧳 一起打包', 'big', '30%', '58%', 4) },
+                        { at: '老店', fx: () => sticker('🏪 百年老店', '', '60%', '30%', -5) }
+                    ] }
+                ]
+            }, {
+                label: '四個任務',
+                enter() { page.appendChild(el('div', 'title-card pop', '🎯 核心學習任務')); page.appendChild(el('div', 'cal-row')); },
+                lines: [
+                    ['第一', '招牌商品', '找出一間老店的招牌商品'],
+                    ['第二', '文化特色', '記錄 3 個台南文化特色'],
+                    ['第三', '英文', '用英文和店家交流'],
+                    ['第四', '永續', '找出 SDG 永續元素']
+                ].map(([n, kw, desc], i) => ({
+                    text: [`出發前先看四個任務。${n}，找出一間老店的招牌商品。`,
+                           `${n}，觀察並記錄三個台南特有的文化特色。`,
+                           `${n}，用簡單的英文和當地店家交流。`,
+                           `${n}，找出行程中和永續發展目標有關的元素。`][i],
+                    cues: [
+                        { at: n, fx: () => {
+                            const c = el('div', 'cal drop');
+                            c.append(el('b', '', '任務'), el('strong', '', i + 1), el('span', '', desc));
+                            page.querySelector('.cal-row').appendChild(c);
+                        } },
+                        { at: kw, fx: () => {
+                            const c = page.querySelectorAll('.cal')[i];
+                            if (c) c.style.boxShadow = '0 0 0 0.4cqw var(--accent-orange)';
+                        } }
+                    ]
+                }))
+            }];
+
+            config.forEach((cat, idx) => {
+                const { name, icon } = splitTitle(cat.title);
+                const sdg = cat.sdg.match(/SDG\s*(\d+)/);
+                list.push({
+                    label: name,
+                    enter() { page.appendChild(el('div', 'chips')); },
+                    lines: [
+                        { text: `第${NUM[idx] || idx + 1}區，${name}。`, cues: [{ at: name, fx: () => {
+                            const t = el('div', 'title-card pop', `${icon} ${name}`);
+                            page.prepend(t);
+                        } }] },
+                        { text: `${cat.sdg.replace(/[:：]/g, '，')}。`, cues: [{ at: cat.sdg.slice(0, 2), fx: () =>
+                            sdg ? sticker(`🌏 SDG ${sdg[1]}`, 'sdg big', '64%', '0', 6) : sticker(`📌 ${cat.sdg}`, 'sdg sub', '', '', -2)
+                        }] },
+                        { text: `要帶：${cat.items.join('、')}。`, cues: cat.items.map(item => ({ at: item, fx: () => {
+                            const c = el('div', 'chip pop', `${icon} ${item}`);
+                            page.querySelector('.chips').appendChild(c);
+                            pack(c, `${icon} ${item}`);
+                        } })) }
+                    ]
+                });
+            });
+
+            list.push({
+                label: '出發',
+                enter() { page.appendChild(el('div', 'title-card pop', '行李都裝好了！')); },
+                lines: [{ text: '行李都裝好了！按下產出清單，出發前一項一項打勾。', cues: [
+                    { at: '產出清單', fx: () => {
+                        sticker('👇 產出任務型行李清單', 'big', '0%', '45%', -3);
+                        const b = document.querySelector('.btn-generate');
+                        b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+                    } },
+                    { at: '打勾', fx: () => sticker('✅ 一項一項打勾', '', '40%', '75%', 5) }
+                ] }]
+            });
+
+            // 關鍵字定位：同一句裡同一個字出現多次時，依序往後找
+            list.forEach(ch => ch.lines.forEach(line => {
+                let from = 0;
+                line.cues.forEach(c => {
+                    const i = line.text.indexOf(c.at, from);
+                    c.pos = i < 0 ? 0 : i;
+                    if (i >= 0) from = i + c.at.length;
+                });
+            }));
+            return list;
+        }
+
+        // 無語音時的估時：每字約 0.23 秒，標點加停頓
+        function charTimes(text) {
+            let t = 0;
+            return [...text].map(ch => {
+                const at = t;
+                t += /[，、：]/.test(ch) ? 380 : /[。！？]/.test(ch) ? 600 : /[A-Za-z0-9 ]/.test(ch) ? 110 : 230;
+                return at;
+            }).concat(t);
+        }
+
+        function renderHud() {
+            hud.innerHTML = '';
+            chapters.forEach((ch, i) => {
+                const b = el('button', 'hud-seg', ch.label);
+                b.title = ch.label;
+                b.appendChild(el('span', 'fill'));
+                b.onclick = () => seek(i);
+                hud.appendChild(b);
+            });
+        }
+        function updateHud(frac) {
+            [...hud.children].forEach((b, i) => {
+                b.classList.toggle('active', i === ci);
+                b.querySelector('.fill').style.width = (i < ci ? 100 : i > ci ? 0 : Math.min(100, frac * 100)) + '%';
+            });
+        }
+        function showCaption(text, pos) {
+            const line = el('span');
+            line.append(el('span', 'said', text.slice(0, pos)), text.slice(pos));
+            caption.replaceChildren(line);
+        }
+
+        function enterChapter() {
+            if (page) { const old = page; old.classList.add('out'); setTimeout(() => old.remove(), 400); }
+            page = el('div', 'page');
+            board.appendChild(page);
+            packed = config.slice(0, Math.max(0, ci - 2)).reduce((n, c) => n + c.items.length, 0);
+            countEl.textContent = packed;
+            [...fired].forEach(k => k.startsWith(ci + '-') && fired.delete(k));
+            chapters[ci].enter();
+            updateHud(0);
+        }
+
+        function fire(line, pos) {
+            line.cues.forEach((c, k) => {
+                const key = `${ci}-${li}-${k}`;
+                if (c.pos <= pos && !fired.has(key)) { fired.add(key); c.fx(); point(); }
+            });
+        }
+
+        function playLine() {
+            const g = ++gen, ch = chapters[ci], line = ch.lines[li];
+            const times = charTimes(line.text), len = line.text.length;
+            const start = performance.now();
+            let spoken = -1, ended = false, voiced = useVoice && voice;
+
+            presenter.classList.add('talk');
+            const finish = () => {
+                if (g !== gen) return;
+                ended = true;
+                fire(line, len); showCaption(line.text, len);
+                presenter.classList.remove('talk');
+                setTimeout(() => { if (g === gen) next(); }, 450);
+            };
+
+            if (voiced) {
+                const u = new SpeechSynthesisUtterance(line.text);
+                u.voice = voice; u.lang = voice.lang; u.rate = 1;
+                u.onboundary = e => { if (g === gen) spoken = e.charIndex + (e.charLength || 1); };
+                u.onend = finish;
+                u.onerror = e => {
+                    if (g !== gen || e.error === 'interrupted' || e.error === 'canceled') return;
+                    voiced = false; setNote('語音無法播放，改用字幕模式');
+                };
+                synth.speak(u);
+            }
+
+            (function tick() {
+                if (g !== gen || ended) return;
+                const t = performance.now() - start;
+                let est = times.findIndex(x => x > t);
+                est = est < 0 ? len : est - 1;
+                let pos;
+                if (voiced) {
+                    // 有字界事件就以它為準，估時最多領先 2 字；沒有事件就靠估時，但留到 onend 才收尾
+                    pos = spoken >= 0 ? Math.max(spoken, Math.min(est, spoken + 2)) : Math.min(est, len - 1);
+                } else {
+                    pos = est;
+                    const c = line.text[Math.max(0, pos - 1)];
+                    presenter.classList.toggle('talk', pos < len && !/[，、：。！？]/.test(c));
+                    if (pos >= len) { finish(); return; }
+                }
+                fire(line, pos);
+                showCaption(line.text, pos);
+                updateHud((li + Math.min(1, pos / len)) / ch.lines.length);
+                requestAnimationFrame(tick);
+            })();
+        }
+
+        function next() {
+            if (li + 1 < chapters[ci].lines.length) { li++; playLine(); return; }
+            if (ci + 1 < chapters.length) {
+                ci++; li = 0; enterChapter();
+                const g = gen;
+                setTimeout(() => g === gen && playing && playLine(), 350);
+                return;
+            }
+            playing = false; finished = true; updateHud(1); syncButtons();
+            presenter.classList.remove('wave'); void presenter.offsetWidth; presenter.classList.add('wave');
+        }
+
+        function stop() { gen++; if (synth) synth.cancel(); presenter.classList.remove('talk'); }
+        function seek(i) {
+            stop(); finished = false; ci = i; li = 0; enterChapter();
+            showCaption(chapters[ci].lines[0].text, 0);
+            if (playing) playLine();
+        }
+        function syncButtons() {
+            $('ex-toggle').textContent = playing ? '⏸ 暫停' : '▶ 播放';
+            $('ex-voice').textContent = useVoice && voice ? '🔊 語音口播' : '🔇 字幕模式';
+            $('stage-start').hidden = playing || ci > 0 || li > 0;
+        }
+        function setNote(t) { $('ex-note').textContent = t; }
+
+        function pickVoice() {
+            if (!synth) return;
+            const vs = synth.getVoices();
+            const pref = ['zh-TW', 'zh_TW', 'zh-HK', 'zh-CN', 'zh'];
+            voice = null;
+            for (const p of pref) { voice = vs.find(v => v.lang.replace('_', '-').startsWith(p.replace('_', '-'))); if (voice) break; }
+            if (!voice && vs.length) setNote('此瀏覽器沒有中文語音，改用字幕模式');
+            syncButtons();
+        }
+
+        return {
+            init() {
+                chapters = buildScript(); renderHud(); enterChapter();
+                showCaption('按下播放，導覽員會邊講邊把畫面帶出來。', 0);
+                if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
+                else setNote('此瀏覽器不支援語音，使用字幕模式');
+                syncButtons();
+            },
+            play() {
+                if (playing) return;
+                if (finished) { this.restart(); return; }
+                if (ci === 0 && li === 0 && !fired.size) {   // 從頭播時重建口播稿，帶上剛新增的物品
+                    chapters = buildScript(); renderHud(); enterChapter();
+                }
+                playing = true; syncButtons(); playLine();
+            },
+            toggle() {
+                if (playing) { playing = false; stop(); syncButtons(); }   // 暫停後從本句開頭續播
+                else this.play();
+            },
+            restart() {
+                stop(); chapters = buildScript(); renderHud(); fired.clear(); finished = false;
+                ci = 0; li = 0; enterChapter(); playing = true; syncButtons(); playLine();
+            },
+            toggleVoice() {
+                if (!voice) { setNote(synth ? '找不到中文語音，維持字幕模式' : '此瀏覽器不支援語音'); return; }
+                useVoice = !useVoice; syncButtons();
+                if (playing) { stop(); playLine(); }
+            }
+        };
+    })();
+
     initSetup();
+    Explainer.init();
 </script>
 
 </body>
